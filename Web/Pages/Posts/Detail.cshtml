@@ -1,0 +1,90 @@
+@page "/posts/{slug}"
+@model PublishCoreLite.Web.Pages.Posts.DetailModel
+@{
+    ViewData["Title"] = Model.ViewModel.Post.Title + " — " + Model.ViewModel.SiteSettings.SiteName;
+    ViewData["Description"] = string.Join(" ", Model.ViewModel.Post.Content
+        .Replace("<p>", "").Replace("</p>", " ")
+        .Replace("<strong>", "").Replace("</strong>", "")
+        .Split(' ').Take(25)) + "...";
+    ViewData["Keywords"] = Model.ViewModel.TagsMetaString;
+}
+
+<!-- ============================================================
+     Post Detail Page
+     Renders the full content of a single blog post.
+     ============================================================ -->
+
+<main class="container container--narrow" id="main-content">
+
+    <article class="post-detail" itemscope itemtype="https://schema.org/BlogPosting">
+
+        @* Post header *@
+        <header class="post-detail__header">
+
+            @* Back navigation *@
+            <nav class="post-detail__breadcrumb" aria-label="Breadcrumb">
+                <a href="/" class="breadcrumb__link">← All posts</a>
+            </nav>
+
+            @* Tags *@
+            @if (Model.ViewModel.Post.Tags.Any())
+            {
+                <div class="post-detail__tags" aria-label="Post tags">
+                    @foreach (var tag in Model.ViewModel.Post.Tags)
+                    {
+                        <a href="/?tag=@Uri.EscapeDataString(tag)" class="tag">@tag</a>
+                    }
+                </div>
+            }
+
+            @* Title *@
+            <h1 class="post-detail__title" itemprop="headline">
+                @Model.ViewModel.Post.Title
+            </h1>
+
+            @* Post meta *@
+            <div class="post-detail__meta">
+                <span class="post-detail__author" itemprop="author">
+                    @Model.ViewModel.Post.Author
+                </span>
+                <span class="post-card__separator" aria-hidden="true">·</span>
+                <time class="post-detail__date"
+                      datetime="@Model.ViewModel.Post.PublishedDate.ToString("yyyy-MM-dd")"
+                      itemprop="datePublished">
+                    @Model.ViewModel.FormattedDate
+                </time>
+                <span class="post-card__separator" aria-hidden="true">·</span>
+                <span class="post-detail__reading-time">
+                    @Model.ViewModel.Post.ReadingTimeMinutes min read
+                </span>
+            </div>
+
+            <hr class="post-detail__divider" />
+        </header>
+
+        @* Post content — raw HTML (sanitize if accepting user input) *@
+        <div class="post-detail__content prose" itemprop="articleBody">
+            @Html.Raw(Model.ViewModel.Post.Content)
+        </div>
+
+        @* Post footer *@
+        <footer class="post-detail__footer">
+            <hr class="post-detail__divider" />
+
+            @if (Model.ViewModel.Post.Tags.Any())
+            {
+                <div class="post-detail__tag-footer">
+                    <span class="post-detail__tag-label">Filed under:</span>
+                    @foreach (var tag in Model.ViewModel.Post.Tags)
+                    {
+                        <a href="/?tag=@Uri.EscapeDataString(tag)" class="tag">@tag</a>
+                    }
+                </div>
+            }
+
+            <a href="/" class="btn btn--secondary">← Back to all posts</a>
+        </footer>
+
+    </article>
+
+</main>

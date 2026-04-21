@@ -1,0 +1,74 @@
+[
+  {
+    "id": "1",
+    "title": "Welcome to PublishCore Lite",
+    "excerpt": "A clean, privacy-first blog template built with .NET. No trackers, no external dependencies — just fast, readable content delivered to your readers.",
+    "content": "<p>Welcome to <strong>PublishCore Lite</strong> — a minimal, privacy-first blog template built with .NET 8 and Razor Pages.</p><p>This template was designed with one goal in mind: give developers a clean starting point that respects their readers' privacy while remaining easy to customize and extend.</p><h2>What's included</h2><ul><li>Clean, card-based blog listing page</li><li>Individual post pages with clean typography</li><li>JSON-powered content (swap for any database)</li><li>Zero external dependencies — everything runs locally</li><li>Fully responsive, mobile-first layout</li></ul><h2>Getting started</h2><p>Clone the repository, run <code>dotnet run</code>, and you'll have a working blog in under a minute. Read the README for customization instructions.</p><p>We hope you enjoy building with PublishCore Lite!</p>",
+    "author": "PublishCore Team",
+    "publishedDate": "2025-01-15T09:00:00Z",
+    "slug": "welcome-to-publishcore-lite",
+    "tags": ["announcements", "getting-started"],
+    "isPublished": true,
+    "readingTimeMinutes": 2
+  },
+  {
+    "id": "2",
+    "title": "Why Privacy-First Matters for Your Blog",
+    "excerpt": "Most blog platforms silently load dozens of trackers. We break down why eliminating them makes your site faster, more trustworthy, and legally simpler.",
+    "content": "<p>When you visit most blogs today, your browser quietly loads trackers from Google, Facebook, Twitter, and a dozen advertising networks — all without your knowledge.</p><p>PublishCore Lite takes a different stance: <strong>zero external requests</strong>. No fonts loaded from Google Fonts. No analytics pinging a third-party server. No CDN scripts phoning home.</p><h2>The benefits</h2><h3>1. Speed</h3><p>Every external request adds latency. Eliminating them means your pages load faster — especially on slow connections.</p><h3>2. Trust</h3><p>Readers increasingly use ad blockers and privacy tools. A site that doesn't track them just works, without broken layouts or console errors.</p><h3>3. Legal simplicity</h3><p>GDPR, CCPA, and other privacy laws often require consent mechanisms for tracking. No tracking means no cookie banners, no consent flows, no liability.</p><h2>How we do it</h2><p>All assets — fonts, icons, CSS — are bundled locally. Content is served from your own infrastructure. Your readers' data never leaves your server.</p>",
+    "author": "Jane Doe",
+    "publishedDate": "2025-01-20T10:30:00Z",
+    "slug": "why-privacy-first-matters",
+    "tags": ["privacy", "web", "philosophy"],
+    "isPublished": true,
+    "readingTimeMinutes": 3
+  },
+  {
+    "id": "3",
+    "title": "Clean Architecture in .NET: A Practical Guide",
+    "excerpt": "Clean Architecture can sound daunting, but applied thoughtfully to a small project it improves maintainability without adding ceremony.",
+    "content": "<p>Clean Architecture, popularized by Robert C. Martin, organizes code into concentric layers where the inner layers know nothing about the outer layers.</p><p>In <strong>PublishCore Lite</strong>, we apply a simplified version of this pattern:</p><h2>The layers</h2><h3>Domain</h3><p>Pure C# classes — entities and interfaces. No dependencies whatsoever. This is the heart of your application.</p><h3>Application</h3><p>Services and DTOs that orchestrate use cases. Depends only on the Domain layer. Contains all business logic.</p><h3>Infrastructure</h3><p>Concrete implementations — JSON readers, database repositories. Depends on Application interfaces.</p><h3>Web (UI)</h3><p>Razor Pages that render HTML. Depends on Application services (via DI). Never touches Infrastructure directly.</p><h2>Why bother for a small project?</h2><p>Even a small blog benefits from separation of concerns. When you want to swap JSON storage for SQLite, you change only the Infrastructure layer. The rest of the application is untouched.</p>",
+    "author": "John Smith",
+    "publishedDate": "2025-02-01T08:00:00Z",
+    "slug": "clean-architecture-dotnet-guide",
+    "tags": ["dotnet", "architecture", "tutorial"],
+    "isPublished": true,
+    "readingTimeMinutes": 4
+  },
+  {
+    "id": "4",
+    "title": "Customizing PublishCore Lite for Your Brand",
+    "excerpt": "From colors to typography, here's a step-by-step guide to making PublishCore Lite feel like your own product in under 30 minutes.",
+    "content": "<p>PublishCore Lite is designed to be a starting point, not a final product. Here's how to make it yours.</p><h2>Step 1: Set your site name and tagline</h2><p>Open <code>appsettings.json</code> and update the <code>Site</code> section. Your changes appear immediately — no code edits needed.</p><h2>Step 2: Change the theme color</h2><p>Update <code>ThemeColor</code> in <code>appsettings.json</code>. This value is injected as a CSS custom property and cascades through buttons, links, and highlights automatically.</p><h2>Step 3: Add your own posts</h2><p>Open <code>Data/posts.json</code> and add your post objects following the existing schema. Set <code>isPublished: true</code> and give your post a unique slug.</p><h2>Step 4: Custom fonts (optional)</h2><p>Drop a WOFF2 font file into <code>wwwroot/fonts/</code> and update the <code>@font-face</code> declaration in <code>site.css</code>. No CDN required.</p><h2>Step 5: Deploy</h2><p>Run <code>dotnet publish -c Release</code> and deploy the output folder to any host supporting .NET — Azure App Service, a VPS, or a container.</p>",
+    "author": "Jane Doe",
+    "publishedDate": "2025-02-10T11:00:00Z",
+    "slug": "customizing-publishcore-lite",
+    "tags": ["tutorial", "customization", "getting-started"],
+    "isPublished": true,
+    "readingTimeMinutes": 3
+  },
+  {
+    "id": "5",
+    "title": "Switching from JSON to SQLite in 10 Minutes",
+    "excerpt": "The clean architecture in PublishCore Lite makes swapping your data source trivial. Here's how to move from JSON files to a SQLite database.",
+    "content": "<p>One of the core promises of Clean Architecture is that swapping infrastructure should be painless. Let's prove it.</p><h2>1. Add the NuGet package</h2><p>Run <code>dotnet add package Microsoft.EntityFrameworkCore.Sqlite</code> in the Infrastructure project.</p><h2>2. Create a DbContext</h2><p>Add a <code>BlogDbContext</code> class with a <code>DbSet&lt;BlogPost&gt;</code> property. Map your entity properties to columns.</p><h2>3. Implement the repository</h2><p>Create a new <code>SqliteBlogPostRepository</code> that implements <code>IBlogPostRepository</code>. Use EF Core LINQ queries to replace the in-memory operations.</p><h2>4. Register in DI</h2><p>In <code>Program.cs</code>, replace the JSON repository registration with your new SQLite implementation. The Application and Web layers are untouched.</p><h2>5. Migrate</h2><p>Run <code>dotnet ef migrations add InitialCreate</code> and <code>dotnet ef database update</code>. Done.</p><p>The entire swap took changes to only two files outside Infrastructure. That's clean architecture working as intended.</p>",
+    "author": "John Smith",
+    "publishedDate": "2025-02-18T09:00:00Z",
+    "slug": "switching-json-to-sqlite",
+    "tags": ["dotnet", "database", "tutorial", "sqlite"],
+    "isPublished": true,
+    "readingTimeMinutes": 4
+  },
+  {
+    "id": "6",
+    "title": "The Case for Minimal JavaScript",
+    "excerpt": "Modern websites often ship megabytes of JavaScript for features users don't need. PublishCore Lite takes a different approach: HTML-first, JS only when necessary.",
+    "content": "<p>JavaScript is a powerful tool — and one of the most overused ones in modern web development.</p><p>PublishCore Lite ships with less than 1KB of JavaScript. Here's why that's a feature, not a limitation.</p><h2>Performance</h2><p>JavaScript is the most expensive resource on the web. Every KB must be downloaded, parsed, compiled, and executed. For a blog, where the primary job is displaying text, this overhead is rarely justified.</p><h2>Reliability</h2><p>HTML and CSS work everywhere, always. JavaScript can fail due to network errors, browser extensions, or corporate proxies. Content that doesn't require JS is more accessible.</p><h2>Privacy</h2><p>Most tracking and analytics rely on JavaScript. A site that barely uses JS is naturally harder to fingerprint and track.</p><h2>What we do use JS for</h2><p>PublishCore Lite uses a tiny inline script only for applying the configured theme color as a CSS custom property before the first paint. That's it.</p>",
+    "author": "PublishCore Team",
+    "publishedDate": "2025-03-01T10:00:00Z",
+    "slug": "case-for-minimal-javascript",
+    "tags": ["javascript", "performance", "philosophy"],
+    "isPublished": true,
+    "readingTimeMinutes": 3
+  }
+]

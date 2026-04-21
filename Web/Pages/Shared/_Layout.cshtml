@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<!--
+    PublishCore Lite — _Layout.cshtml
+    ================================================
+    Root layout for all pages. Defines the outer HTML
+    shell: <head>, site header, content area, footer.
+
+    Key decisions:
+    - No external CDN links — everything is local
+    - Minimal JavaScript — only theme injection
+    - Theme color is injected as CSS custom property
+      from appsettings.json so no code change is needed
+      to rebrand the site color scheme.
+-->
+@using Microsoft.Extensions.Options
+@using PublishCoreLite.Domain.Entities
+@inject IOptions<SiteSettings> SiteOptions
+@{
+    var site = SiteOptions.Value;
+    var year = DateTime.UtcNow.Year;
+    var footerText = site.FooterText.Replace("{year}", year.ToString());
+    var pageTitle = ViewData["Title"]?.ToString() ?? site.SiteName;
+    var pageDescription = ViewData["Description"]?.ToString() ?? site.Tagline;
+    var pageKeywords = ViewData["Keywords"]?.ToString() ?? "";
+}
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- SEO meta tags — all generated server-side, no JS required -->
+    <title>@pageTitle</title>
+    <meta name="description" content="@pageDescription" />
+    @if (!string.IsNullOrEmpty(pageKeywords))
+    {
+        <meta name="keywords" content="@pageKeywords" />
+    }
+    <meta name="author" content="@site.AuthorName" />
+
+    <!-- Privacy: no referrer sent for external links -->
+    <meta name="referrer" content="no-referrer" />
+
+    <!-- Prevent browser from sending data to external services -->
+    <meta http-equiv="Content-Security-Policy"
+          content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self';" />
+
+    <!-- Local stylesheet — no external CDN dependency -->
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+
+    <!--
+        Inline theme injection — applies CSS custom property from
+        appsettings.json before first paint to avoid a color flash.
+        This is the only inline script in the entire application.
+    -->
+    <style>
+        :root {
+            --color-primary: @site.ThemeColor;
+            --color-accent: @site.AccentColor;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Skip navigation link for keyboard/screen reader users -->
+    <a href="#main-content" class="skip-link">Skip to content</a>
+
+    <!-- ====================================================
+         Site Header
+         ==================================================== -->
+    <header class="site-header" role="banner">
+        <div class="container site-header__inner">
+            <a href="/" class="site-header__logo" aria-label="@site.SiteName — Home">
+                @site.SiteName
+            </a>
+            <nav class="site-header__nav" aria-label="Primary navigation">
+                <a href="/" class="nav-link">Blog</a>
+                <a href="/about" class="nav-link">About</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ====================================================
+         Page Content — injected by each Razor Page
+         ==================================================== -->
+    @RenderBody()
+
+    <!-- ====================================================
+         Site Footer
+         ==================================================== -->
+    <footer class="site-footer" role="contentinfo">
+        <div class="container site-footer__inner">
+            <p class="site-footer__copy">@footerText</p>
+            <p class="site-footer__privacy">
+                🔒 No tracking. No analytics. No external requests.
+                Your privacy is respected by default.
+            </p>
+        </div>
+    </footer>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

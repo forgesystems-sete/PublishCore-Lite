@@ -1,0 +1,50 @@
+@page "/not-found"
+@model PublishCoreLite.Web.Pages.NotFoundModel
+@{
+    ViewData["Title"] = "Page Not Found";
+    Response.StatusCode = 404;
+}
+
+<main class="container container--narrow" id="main-content">
+    <div class="error-page">
+        <span class="error-page__code" aria-hidden="true">404</span>
+        <h1 class="error-page__title">Page not found</h1>
+        <p class="error-page__message">
+            The post or page you're looking for doesn't exist or may have been moved.
+        </p>
+        <div class="error-page__actions">
+            <a href="/" class="btn btn--primary">← Back to all posts</a>
+        </div>
+    </div>
+</main>
+
+<style>
+    .error-page {
+        text-align: center;
+        padding: var(--space-20) var(--space-8);
+    }
+    .error-page__code {
+        display: block;
+        font-size: 6rem;
+        font-weight: var(--font-bold);
+        line-height: 1;
+        color: var(--color-border);
+        letter-spacing: -0.05em;
+        margin-bottom: var(--space-4);
+        user-select: none;
+    }
+    .error-page__title {
+        font-size: var(--text-2xl);
+        font-weight: var(--font-bold);
+        color: var(--color-text);
+        margin-bottom: var(--space-4);
+    }
+    .error-page__message {
+        font-size: var(--text-lg);
+        color: var(--color-text-muted);
+        margin-bottom: var(--space-8);
+        max-width: 420px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+</style>

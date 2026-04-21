@@ -1,0 +1,47 @@
+@page
+@model PublishCoreLite.Web.Pages.AboutModel
+@{
+    ViewData["Title"] = "About — " + Model.SiteName;
+    ViewData["Description"] = "About this blog and the PublishCore Lite template.";
+}
+
+<main class="container container--narrow" id="main-content">
+    <article class="post-detail">
+        <header class="post-detail__header">
+            <nav class="post-detail__breadcrumb">
+                <a href="/" class="breadcrumb__link">← All posts</a>
+            </nav>
+            <h1 class="post-detail__title">About</h1>
+            <hr class="post-detail__divider" />
+        </header>
+
+        <div class="post-detail__content prose">
+            <p>
+                This blog is built with <strong>PublishCore Lite</strong> — a clean,
+                minimal, privacy-first blog template for .NET developers.
+            </p>
+            <p>
+                PublishCore Lite is designed to be easy to understand, extend, and
+                customize. It ships with zero external dependencies: no Google Fonts,
+                no analytics scripts, no tracking pixels.
+            </p>
+            <h2>Philosophy</h2>
+            <p>
+                We believe the web is better when it respects its readers. A blog
+                should do one thing well: deliver content clearly, quickly, and
+                without surveillance.
+            </p>
+            <h2>Built with</h2>
+            <ul>
+                <li>.NET 8 — Razor Pages</li>
+                <li>Clean Architecture (simplified)</li>
+                <li>Local JSON data source</li>
+                <li>Zero JavaScript (except optional theme injection)</li>
+            </ul>
+            <p>
+                Customize this page in <code>Pages/About.cshtml</code> to describe
+                yourself and your blog.
+            </p>
+        </div>
+    </article>
+</main>

@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <!-- Target .NET 8 LTS — Long Term Support release -->
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>PublishCoreLite</RootNamespace>
+    <AssemblyName>PublishCoreLite</AssemblyName>
+
+    <!-- 
+      Treat warnings as errors in Release builds.
+      Keeps the codebase clean for production distribution.
+    -->
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+
+    <!-- Product metadata — update before distributing -->
+    <Authors>Your Name</Authors>
+    <Product>PublishCore Lite</Product>
+    <Description>A privacy-first blog template for .NET developers</Description>
+    <Version>1.0.0</Version>
+    <Copyright>Copyright © 2025</Copyright>
+  </PropertyGroup>
+
+  <!-- 
+    No external NuGet packages required.
+    Everything runs on the .NET 8 SDK alone.
+    This is a core privacy and dependency-minimization decision.
+  -->
+
+</Project>

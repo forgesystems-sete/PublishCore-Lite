@@ -1,0 +1,253 @@
+@startuml PublishCoreLite_Architecture
+
+' ============================================================
+' PublishCore Lite — UML Class Diagram
+' Shows all layers, relationships, and responsibilities.
+' Render at: https://www.plantuml.com/plantuml/uml/
+' ============================================================
+
+skinparam backgroundColor #FAFAFA
+skinparam classBackgroundColor #FFFFFF
+skinparam classBorderColor #CBD5E1
+skinparam classHeaderBackgroundColor #EFF6FF
+skinparam arrowColor #2563EB
+skinparam ArrowThickness 1.5
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam packageStyle rectangle
+skinparam packageBorderColor #CBD5E1
+skinparam packageBackgroundColor #F8FAFC
+
+' ============================================================
+' LAYER: DOMAIN
+' ============================================================
+package "Domain Layer" <<Rectangle>> #EFF6FF {
+
+    class BlogPost <<entity>> {
+        + Id : string
+        + Title : string
+        + Excerpt : string
+        + Content : string
+        + Author : string
+        + PublishedDate : DateTime
+        + Slug : string
+        + Tags : IReadOnlyList<string>
+        + IsPublished : bool
+        + ReadingTimeMinutes : int
+        ..
+        Pure domain entity.
+        No dependencies.
+        Immutable (init-only).
+    }
+
+    class SiteSettings <<entity>> {
+        + SiteName : string
+        + Tagline : string
+        + AuthorName : string
+        + ThemeColor : string
+        + AccentColor : string
+        + FooterText : string
+        + PostsPerPage : int
+        ..
+        Bound from appsettings.json.
+        Injected via IOptions<T>.
+    }
+
+    interface IBlogPostRepository <<interface>> {
+        + GetAllPublishedAsync() : Task<IEnumerable<BlogPost>>
+        + GetBySlugAsync(slug) : Task<BlogPost?>
+        + GetRecentAsync(count) : Task<IEnumerable<BlogPost>>
+        + GetByTagAsync(tag) : Task<IEnumerable<BlogPost>>
+        ..
+        Contract for all data access.
+        Domain defines WHAT is needed.
+        Infrastructure defines HOW.
+    }
+}
+
+' ============================================================
+' LAYER: APPLICATION
+' ============================================================
+package "Application Layer" <<Rectangle>> #F0FDF4 {
+
+    class BlogPostSummaryDto <<record>> {
+        + Slug : string
+        + Title : string
+        + Excerpt : string
+        + Author : string
+        + PublishedDate : DateTime
+        + Tags : IReadOnlyList<string>
+        + ReadingTimeMinutes : int
+        ..
+        Lightweight DTO for listing view.
+        No full content — avoids over-fetching.
+    }
+
+    class BlogPostDetailDto <<record>> {
+        + Slug : string
+        + Title : string
+        + Content : string
+        + Author : string
+        + PublishedDate : DateTime
+        + Tags : IReadOnlyList<string>
+        + ReadingTimeMinutes : int
+        ..
+        Full DTO for the post detail page.
+        Includes complete HTML content.
+    }
+
+    class BlogPostService <<service>> {
+        - _repository : IBlogPostRepository
+        --
+        + BlogPostService(repository)
+        + GetAllPostSummariesAsync() : Task<IEnumerable<BlogPostSummaryDto>>
+        + GetRecentPostSummariesAsync(count) : Task<IEnumerable<BlogPostSummaryDto>>
+        + GetPostDetailAsync(slug) : Task<BlogPostDetailDto?>
+        + GetPostsByTagAsync(tag) : Task<IEnumerable<BlogPostSummaryDto>>
+        - MapToSummary(post) : BlogPostSummaryDto
+        - CalculateReadingTime(content) : int
+        ..
+        Orchestrates use cases.
+        Maps entities to DTOs.
+        Applies sorting and business logic.
+        Razor Pages depend on this directly.
+    }
+}
+
+' ============================================================
+' LAYER: INFRASTRUCTURE
+' ============================================================
+package "Infrastructure Layer" <<Rectangle>> #FFF7ED {
+
+    class JsonBlogPostRepository <<repository>> {
+        - _posts : IReadOnlyList<BlogPost>
+        - _logger : ILogger
+        --
+        + JsonBlogPostRepository(env, logger)
+        + GetAllPublishedAsync() : Task<IEnumerable<BlogPost>>
+        + GetBySlugAsync(slug) : Task<BlogPost?>
+        + GetRecentAsync(count) : Task<IEnumerable<BlogPost>>
+        + GetByTagAsync(tag) : Task<IEnumerable<BlogPost>>
+        - LoadPosts(contentRootPath) : IReadOnlyList<BlogPost>
+        ..
+        Reads from Data/posts.json.
+        Caches in memory at startup.
+        Implements IBlogPostRepository.
+        Swap for DB without touching other layers.
+    }
+
+    note right of JsonBlogPostRepository
+        <b>posts.json</b> (Data/)
+        ─────────────────────────
+        Source of truth in Lite version.
+        Array of JSON post objects.
+        Contains 6 sample posts.
+        Supports all IBlogPostRepository
+        operations via in-memory LINQ.
+    end note
+}
+
+' ============================================================
+' LAYER: WEB (UI)
+' ============================================================
+package "Web Layer (Razor Pages)" <<Rectangle>> #FDF4FF {
+
+    class IndexModel <<PageModel>> {
+        + ViewModel : BlogIndexViewModel
+        --
+        + OnGetAsync(tag?) : Task<IActionResult>
+        ..
+        Handles GET / and /?tag=X.
+        Delegates to BlogPostService.
+        Sets up ViewModel for Index.cshtml.
+    }
+
+    class DetailModel <<PageModel>> {
+        + ViewModel : BlogPostDetailViewModel
+        --
+        + OnGetAsync(slug) : Task<IActionResult>
+        ..
+        Handles GET /posts/{slug}.
+        Returns NotFound() if slug missing.
+        Sets up ViewModel for Detail.cshtml.
+    }
+
+    class BlogIndexViewModel <<viewmodel>> {
+        + Posts : IEnumerable<BlogPostSummaryDto>
+        + SiteSettings : SiteSettings
+        + ActiveTag : string?
+        + HasNoPosts : bool
+        ..
+        Passes all data needed by Index.cshtml.
+        Combines posts + settings + filter state.
+    }
+
+    class BlogPostDetailViewModel <<viewmodel>> {
+        + Post : BlogPostDetailDto
+        + SiteSettings : SiteSettings
+        + FormattedDate : string
+        + TagsMetaString : string
+        ..
+        Computed display properties live here.
+        Keeps .cshtml views logic-free.
+    }
+}
+
+' ============================================================
+' RELATIONSHIPS
+' ============================================================
+
+' Domain relationships
+IBlogPostRepository ..> BlogPost : "returns >"
+
+' Infrastructure implements Domain contract
+JsonBlogPostRepository ..|> IBlogPostRepository : "implements"
+
+' Application depends on Domain interface (not concrete class)
+BlogPostService --> IBlogPostRepository : "depends on >"
+BlogPostService ..> BlogPostSummaryDto : "produces >"
+BlogPostService ..> BlogPostDetailDto  : "produces >"
+
+' Web depends on Application
+IndexModel --> BlogPostService   : "uses >"
+DetailModel --> BlogPostService  : "uses >"
+IndexModel --> SiteSettings      : "reads >"
+DetailModel --> SiteSettings     : "reads >"
+
+' ViewModels compose DTOs
+BlogIndexViewModel *-- BlogPostSummaryDto  : "contains"
+BlogIndexViewModel *-- SiteSettings        : "contains"
+BlogPostDetailViewModel *-- BlogPostDetailDto : "contains"
+BlogPostDetailViewModel *-- SiteSettings   : "contains"
+
+' Page models build ViewModels
+IndexModel ..> BlogIndexViewModel         : "builds >"
+DetailModel ..> BlogPostDetailViewModel   : "builds >"
+
+' ============================================================
+' NOTES
+' ============================================================
+
+note top of IBlogPostRepository
+    <b>Dependency Inversion Principle</b>
+    ───────────────────────────────
+    BlogPostService depends on this
+    interface — never on a concrete
+    class. DI container wires the
+    concrete implementation at runtime.
+    Swapping JSON → SQLite → API
+    requires changing only ONE line
+    in Program.cs.
+end note
+
+note top of BlogPostService
+    <b>Single Responsibility</b>
+    ───────────────────────
+    All blog business logic lives here.
+    Page models stay thin.
+    No data access in the Web layer.
+    No UI concerns in the App layer.
+end note
+
+@enduml

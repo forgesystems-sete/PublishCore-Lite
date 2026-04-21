@@ -1,0 +1,102 @@
+@page
+@model PublishCoreLite.Web.Pages.IndexModel
+@{
+    ViewData["Title"] = Model.ViewModel.SiteSettings.SiteName;
+    ViewData["Description"] = Model.ViewModel.SiteSettings.Tagline;
+}
+
+<!-- ============================================================
+     Blog Index Page — Post Listing
+     Displays all published posts as responsive cards.
+     Tag filter status shown when a tag query param is active.
+     ============================================================ -->
+
+<section class="hero">
+    <div class="container">
+        <h1 class="hero__title">@Model.ViewModel.SiteSettings.SiteName</h1>
+        <p class="hero__tagline">@Model.ViewModel.SiteSettings.Tagline</p>
+    </div>
+</section>
+
+<main class="container" id="main-content">
+
+    @* Tag filter indicator *@
+    @if (!string.IsNullOrEmpty(Model.ViewModel.ActiveTag))
+    {
+        <div class="filter-bar">
+            <span class="filter-bar__label">
+                Showing posts tagged: <strong>@Model.ViewModel.ActiveTag</strong>
+            </span>
+            <a href="/" class="filter-bar__clear" aria-label="Clear tag filter">
+                ✕ Clear filter
+            </a>
+        </div>
+    }
+
+    @* Empty state *@
+    @if (Model.ViewModel.HasNoPosts)
+    {
+        <div class="empty-state">
+            <p class="empty-state__text">
+                @if (!string.IsNullOrEmpty(Model.ViewModel.ActiveTag))
+                {
+                    <span>No posts found with the tag "<strong>@Model.ViewModel.ActiveTag</strong>".</span>
+                }
+                else
+                {
+                    <span>No posts published yet. Check back soon!</span>
+                }
+            </p>
+            <a href="/" class="btn btn--primary">Back to all posts</a>
+        </div>
+    }
+    else
+    {
+        @* Post card grid *@
+        <div class="post-grid" role="list">
+            @foreach (var post in Model.ViewModel.Posts)
+            {
+                <article class="post-card" role="listitem">
+                    <div class="post-card__body">
+
+                        @* Tags *@
+                        @if (post.Tags.Any())
+                        {
+                            <div class="post-card__tags" aria-label="Post tags">
+                                @foreach (var tag in post.Tags.Take(3))
+                                {
+                                    <a href="/?tag=@Uri.EscapeDataString(tag)"
+                                       class="tag"
+                                       aria-label="Filter by tag: @tag">@tag</a>
+                                }
+                            </div>
+                        }
+
+                        @* Title *@
+                        <h2 class="post-card__title">
+                            <a href="/posts/@post.Slug" class="post-card__link">
+                                @post.Title
+                            </a>
+                        </h2>
+
+                        @* Excerpt *@
+                        <p class="post-card__excerpt">@post.Excerpt</p>
+                    </div>
+
+                    @* Meta: author, date, reading time *@
+                    <footer class="post-card__meta">
+                        <span class="post-card__author">@post.Author</span>
+                        <span class="post-card__separator" aria-hidden="true">·</span>
+                        <time class="post-card__date"
+                              datetime="@post.PublishedDate.ToString("yyyy-MM-dd")">
+                            @post.PublishedDate.ToString("MMM d, yyyy")
+                        </time>
+                        <span class="post-card__separator" aria-hidden="true">·</span>
+                        <span class="post-card__reading-time">@post.ReadingTimeMinutes min read</span>
+                    </footer>
+                </article>
+            }
+        </div>
+    }
+
+</main>
